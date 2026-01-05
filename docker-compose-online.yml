@@ -1,0 +1,132 @@
+services:
+  # RabbitMQ service
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: resume_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: task_user
+      RABBITMQ_DEFAULT_PASS: task1234
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbit management_metrics_collection none"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - backend_network
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis service
+  redis:
+    image: redis:7-alpine
+    container_name: resume_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI application service
+  fastapi:
+    image: registry.cn-hangzhou.aliyuncs.com/wicresoft_docker_image/resume_analyzer_api:1.0.0
+    container_name: resume_analyzer_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - PROJECT_NAME=Resume_Analyzer_API
+      - POSTGRES_SERVER=ws-postgresql.postgres.database.azure.com
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=wicresoft
+      - POSTGRES_PASSWORD=Labixiaoxin12#
+      - POSTGRES_DB=resume_api
+      - RABBITMQ_URL=amqp://task_user:task1234@rabbitmq:5672/
+      - QUEUE_TASKS=resume_tasks
+      - REDIS_URL=redis://redis:6379/0
+      - ACCOUNT_ID=f7b4736ad1744bb7af85605fd0e039ed
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes:
+      - resume_storage:/app/storage
+    networks:
+      - backend_network
+    restart: unless-stopped
+
+  # Task worker service
+  worker1:
+    image: registry.cn-hangzhou.aliyuncs.com/wicresoft_docker_image/resume_analyzer_api:1.0.0
+    container_name: resume_task_worker1
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fastapi:
+        condition: service_started
+    environment:
+      - PROJECT_NAME=Resume_Analyzer_API
+      - POSTGRES_SERVER=ws-postgresql.postgres.database.azure.com
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=wicresoft
+      - POSTGRES_PASSWORD=Labixiaoxin12#
+      - POSTGRES_DB=resume_api
+      - RABBITMQ_URL=amqp://task_user:task1234@rabbitmq:5672/
+      - QUEUE_TASKS=resume_tasks
+      - REDIS_URL=redis://redis:6379/0
+      - ACCOUNT_ID=f7b4736ad1744bb7af85605fd0e039ed
+    command: ["python", "-m", "app.workers.task"]
+    volumes:
+      - resume_storage:/app/storage
+    networks:
+      - backend_network
+    restart: unless-stopped
+
+  worker2:
+    image: registry.cn-hangzhou.aliyuncs.com/wicresoft_docker_image/resume_analyzer_api:1.0.0
+    container_name: resume_task_worker2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      fastapi:
+        condition: service_started
+    environment:
+      - PROJECT_NAME=Resume_Analyzer_API
+      - POSTGRES_SERVER=ws-postgresql.postgres.database.azure.com
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=wicresoft
+      - POSTGRES_PASSWORD=Labixiaoxin12#
+      - POSTGRES_DB=resume_api
+      - RABBITMQ_URL=amqp://task_user:task1234@rabbitmq:5672/
+      - QUEUE_TASKS=resume_tasks
+      - REDIS_URL=redis://redis:6379/0
+      - ACCOUNT_ID=f7b4736ad1744bb7af85605fd0e039ed
+    command: ["python", "-m", "app.workers.task"]
+    volumes:
+      - resume_storage:/app/storage
+    networks:
+      - backend_network
+    restart: unless-stopped
+
+networks:
+  backend_network:
+    driver: bridge
+
+volumes:
+  rabbitmq_data:
+  redis_data:
+  resume_storage:

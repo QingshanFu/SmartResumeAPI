@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Resume接口测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .api-key-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .api-key-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .api-key-section input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .api-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .api-section h3 {
+            margin-top: 0;
+            color: #444;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+        
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        
+        .response-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .response-section h4 {
+            margin-top: 0;
+        }
+        
+        .response-content {
+            background-color: white;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.4;
+            tab-size: 4;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            cursor: pointer;
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+        
+        .file-label:hover {
+            background-color: #dee2e6;
+        }
+        
+        .file-input-wrapper:hover {
+            background-color: #dee2e6;
+        }
+        
+        .options-section {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ffeaa7;
+            margin-bottom: 15px;
+        }
+        
+        .options-section h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab button {
+            background-color: inherit;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            transition: 0.3s;
+            font-size: 17px;
+        }
+        
+        .tab button:hover {
+            background-color: #ddd;
+        }
+        
+        .tab button.active {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .tabcontent {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            background-color: white;
+            min-height: 200px;
+        }
+        
+        .tabcontent.active {
+            display: block;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FastAPI Resume接口测试</h1>
+        
+        <div class="api-key-section">
+            <label for="server-url">服务端地址:</label>
+            <input type="text" id="server-url" placeholder="请输入服务端地址" value="https://r.api.wicrecendai.com">
+            <small>例如: http://localhost:8000 或 https://yourdomain.com</small>
+            <label for="api-key" style="margin-top: 10px;">API Key:</label>
+            <input type="text" id="api-key" placeholder="请输入API Key" value="sk_51a3b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b">
+            <small>确保FastAPI服务器正在运行并接受来自此页面的请求</small>
+        </div>
+        
+        <div class="tab">
+            <button class="tablinks active" data-target="upload">解析简历</button>
+            <button class="tablinks" data-target="get-resume">获取简历信息</button>
+            <button class="tablinks" data-target="get-job">获取任务信息</button>
+            <button class="tablinks" data-target="batch">批量操作</button>
+        </div>
+        
+        <!-- 解析简历标签页 -->
+        <div id="upload" class="tabcontent active">
+            <div class="api-section">
+                <div class="form-group">
+                    <label>选择PDF文件:</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="resume-file" accept=".pdf" style="display: none;" onchange="updateFileName(this);">
+                        <label for="resume-file" class="file-label">选择PDF文件</label>
+                    </div>
+                    <div id="file-name" style="margin-top: 5px; color: #666;"></div>
+                </div>
+                
+                <div class="options-section">
+                    <h4>提取类型 (extract_types):</h4>
+                    <label><input type="checkbox" id="basic_info" checked> basic_info</label>
+                    <label><input type="checkbox" id="work_experience" checked> work_experience</label>
+                    <label><input type="checkbox" id="education" checked> education</label>
+                </div>
+                
+                <div class="options-section">
+                    <h4>选项 (options_json):</h4>
+                    <textarea id="options-json" rows="8" cols="60"></textarea>
+                    <small>请输入JSON格式的选项，如: {"enable_ocr": true, "processing": {"page_limit": 10}}</small>
+                </div>
+                
+                <button class="btn" id="sync-btn" onclick="handleResumeUpload(false); return false;">同步解析简历</button>
+                <button class="btn" id="async-btn" onclick="handleResumeUpload(true); return false;">异步解析简历</button>
+            </div>
+        </div>
+        
+        <!-- 获取简历标签页 -->
+        <div id="get-resume" class="tabcontent">
+            <div class="api-section">
+                <div class="form-group">
+                    <label for="resume-id">简历ID:</label>
+                    <input type="text" id="resume-id" placeholder="请输入简历ID">
+                </div>
+                <button class="btn" onclick="getResume(); return false;">获取简历详情</button>
+            </div>
+        </div>
+        
+        <!-- 获取任务状态标签页 -->
+        <div id="get-job" class="tabcontent">
+            <div class="api-section">
+                <div class="form-group">
+                    <label for="job-id">任务ID:</label>
+                    <input type="text" id="job-id" placeholder="请输入任务ID">
+                </div>
+                <button class="btn" onclick="getJobStatus(); return false;">获取任务状态</button>
+            </div>
+        </div>
+        
+        <!-- 批量操作标签页 -->
+        <div id="batch" class="tabcontent">
+            <div class="api-section">                
+                <div class="form-group">
+                    <label>批量获取简历:</label>
+                    <textarea id="batch-resume-ids" placeholder="请输入简历ID列表，用逗号分隔"></textarea>
+                    <button class="btn" onclick="getBatchResumes(); return false;">批量获取简历</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>批量获取任务:</label>
+                    <textarea id="batch-job-ids" placeholder="请输入任务ID列表，用逗号分隔"></textarea>
+                    <button class="btn" onclick="getBatchJobs(); return false;">批量获取任务状态</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="response-section" class="response-section" style="display: none;">
+            <h4>响应结果:</h4>
+            <pre id="response-content" class="response-content"></pre>
+            <button class="btn btn-secondary" onclick="clearResponse()" style="margin-top: 10px;">清空结果</button>
+        </div>
+    </div>
+
+    <script>
+        // 更新文件名显示函数
+        function updateFileName(input) {
+            const fileName = input.files[0] ? input.files[0].name : '';
+            document.getElementById('file-name').textContent = fileName || '';
+        }
+        
+        // 页面加载完成后绑定事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('resume-file');
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    updateFileName(e.target);
+                });
+            }
+        });
+        
+        // 标签页切换功能
+        document.querySelectorAll('.tablinks').forEach(button => {
+            button.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.tablinks').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelectorAll('.tabcontent').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 添加active类到当前点击的按钮
+                this.classList.add('active');
+                
+                // 显示对应的标签页内容
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+        
+        // 通用API调用函数
+        async function callApi(endpoint, method, body, isFormData = false) {
+            const apiKey = document.getElementById('api-key').value;
+            if (!apiKey) {
+                alert('请先输入API Key');
+                return;
+            }
+            
+            // 更改鼠标状态为等待状态
+            document.body.style.cursor = 'wait';
+            
+            try {
+                let headers = {
+                    'X-Api-Key': apiKey
+                };
+                
+                let requestData = body;
+                let fetchOptions = {
+                    method: method,
+                    headers: headers,
+                    mode: 'cors', // 启用CORS模式
+                    credentials: 'omit' // 不发送cookies
+                };
+                
+                if (isFormData) {
+                    // 对于FormData，不需要设置Content-Type，浏览器会自动设置
+                    // 并且body就是FormData对象
+                    fetchOptions.headers = {
+                        'X-Api-Key': apiKey
+                    };
+                    fetchOptions.body = body;
+                } else if (method.toUpperCase() === 'GET' || method.toUpperCase() === 'HEAD') {
+                    // GET 和 HEAD 请求不能有 body
+                    if (body !== null && body !== undefined) {
+                        console.warn(`${method} 请求不应包含 body，已忽略`);
+                    }
+                } else {
+                    // 对于非GET/HEAD请求，设置Content-Type并添加body
+                    headers['Content-Type'] = 'application/json';
+                    if (body !== null && body !== undefined) {
+                        requestData = JSON.stringify(body);
+                        fetchOptions.body = requestData;
+                    }
+                }
+                
+                const serverUrl = document.getElementById('server-url').value || 'http://localhost:8000';
+                const fullUrl = `${serverUrl}${endpoint}`;
+                
+                console.log('正在调用API:', fullUrl);
+                const response = await fetch(fullUrl, fetchOptions);
+                
+                console.log('响应状态:', response.status);
+                if (!response.ok) {
+                    let errorText;
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        // 如果响应是JSON格式，解析它
+                        const errorJson = await response.json();
+                        errorText = JSON.stringify(errorJson, null, 2);
+                    } else {
+                        // 否则获取文本格式
+                        errorText = await response.text();
+                    }
+                    console.error('HTTP错误:', response.status, errorText);
+                    displayResponse(`HTTP错误 ${response.status}:\n${errorText}`);
+                    return;
+                }
+                const result = await response.json();
+                console.log('响应结果:', result);
+                displayResponse(result);
+                return result;
+            } catch (error) {
+                console.error('API调用错误:', error);
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    displayResponse(`网络错误: 无法连接到服务器。请检查服务器地址是否正确，以及服务器是否正在运行。\n详细信息: ${error.message}`);
+                } else {
+                    displayResponse(`API调用错误: ${error.message}\n堆栈跟踪: ${error.stack || 'N/A'}`);
+                }
+            } finally {
+                // 恢复鼠标状态
+                document.body.style.cursor = 'default';
+            }
+        }
+        
+        // 同步/异步解析简历
+        async function handleResumeUpload(isAsync) {
+            console.log('handleResumeUpload function called with isAsync:', isAsync);
+            
+            try {
+                // 检查API密钥
+                const apiKey = document.getElementById('api-key').value;
+                if (!apiKey) {
+                    alert('请先输入API Key');
+                    console.log('No API key provided');
+                    return;
+                }
+                
+                const fileInput = document.getElementById('resume-file');
+                console.log('File input:', fileInput);
+                console.log('Files:', fileInput.files);
+                
+                const extractTypes = [];
+                
+                if (document.getElementById('basic_info').checked) extractTypes.push('basic_info');
+                if (document.getElementById('work_experience').checked) extractTypes.push('work_experience');
+                if (document.getElementById('education').checked) extractTypes.push('education');
+                
+                const optionsJson = document.getElementById('options-json').value;
+                console.log('Extract types:', extractTypes);
+                console.log('Options JSON:', optionsJson);
+                
+                if (!fileInput.files[0]) {
+                    alert('请先选择PDF文件');
+                    console.log('No file selected');
+                    return;
+                }
+                
+                // 验证文件类型
+                const file = fileInput.files[0];
+                console.log('Selected file:', file.name);
+                if (!file.name.toLowerCase().endsWith('.pdf')) {
+                    alert('请选择PDF文件');
+                    console.log('Invalid file type');
+                    return;
+                }
+                
+                // 创建FormData对象
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                if (extractTypes.length > 0) {
+                    formData.append('extract_types', extractTypes.join(','));
+                }
+                
+                if (optionsJson.trim()) {
+                    try {
+                        JSON.parse(optionsJson); // 验证JSON格式
+                        formData.append('options_json', optionsJson);
+                    } catch (e) {
+                        alert('options_json 不是有效的JSON格式');
+                        console.log('Invalid JSON in options:', e);
+                        return;
+                    }
+                }
+                
+                const endpoint = isAsync ? '/api/v1/resumes/async' : '/api/v1/resumes';
+                console.log('Endpoint:', endpoint);
+                
+                await callApi(endpoint, 'POST', formData, true);
+            } catch (error) {
+                console.error('Error in handleResumeUpload:', error);
+                displayResponse(`Error in handleResumeUpload: ${error.message}`);
+            }
+        }
+        
+        // 获取简历详情
+        async function getResume() {
+            const resumeId = document.getElementById('resume-id').value;
+            if (!resumeId) {
+                alert('请输入简历ID');
+                return;
+            }
+            
+            await callApi(`/api/v1/resumes/${resumeId}`, 'GET', null);
+        }
+        
+        // 获取任务状态
+        async function getJobStatus() {
+            const jobId = document.getElementById('job-id').value;
+            if (!jobId) {
+                alert('请输入任务ID');
+                return;
+            }
+            
+            await callApi(`/api/v1/jobs/${jobId}`, 'GET', null);
+        }
+        
+        // 批量获取简历
+        async function getBatchResumes() {
+            const resumeIdsInput = document.getElementById('batch-resume-ids').value;
+            if (!resumeIdsInput.trim()) {
+                alert('请输入简历ID列表');
+                return;
+            }
+            
+            try {
+                const resumeIds = resumeIdsInput.split(',').map(id => id.trim()).filter(id => id);
+                if (resumeIds.length === 0) {
+                    alert('请输入有效的简历ID列表');
+                    return;
+                }
+                
+                const body = { resume_ids: resumeIds };
+                await callApi('/api/v1/resumes/batch', 'POST', body);
+            } catch (e) {
+                alert('请输入有效的简历ID列表（用逗号分隔）');
+            }
+        }
+        
+        // 批量获取任务状态
+        async function getBatchJobs() {
+            const jobIdsInput = document.getElementById('batch-job-ids').value;
+            if (!jobIdsInput.trim()) {
+                alert('请输入任务ID列表');
+                return;
+            }
+            
+            try {
+                const jobIds = jobIdsInput.split(',').map(id => id.trim()).filter(id => id);
+                if (jobIds.length === 0) {
+                    alert('请输入有效的任务ID列表');
+                    return;
+                }
+                
+                const body = { job_ids: jobIds };
+                await callApi('/api/v1/jobs/batch', 'POST', body);
+            } catch (e) {
+                alert('请输入有效的任务ID列表（用逗号分隔）');
+            }
+        }
+        
+        // 显示响应结果
+        function displayResponse(response) {
+            const responseSection = document.getElementById('response-section');
+            const responseContent = document.getElementById('response-content');
+
+            let formattedResponse = '';
+
+            try {
+                if (typeof response === 'string') {
+                    // 检查字符串是否包含JSON部分
+                    if (response.includes('{') && response.includes('}')) {
+                        // 尝试从错误字符串中提取JSON部分
+                        let jsonString = response;
+                        // 查找JSON对象的开始和结束
+                        const startIndex = response.indexOf('{');
+                        const endIndex = response.lastIndexOf('}');
+                        
+                        if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
+                            jsonString = response.substring(startIndex, endIndex + 1);
+                        }
+                        
+                        try {
+                            const parsed = JSON.parse(jsonString);
+                            const beforeJson = response.substring(0, startIndex);
+                            formattedResponse = beforeJson + (beforeJson ? '\n' : '') + JSON.stringify(parsed, null, 2);
+                        } catch {
+                            // 如果无法解析JSON，尝试查找可能的嵌套JSON
+                            // 查找可能的错误信息格式，如 "HTTP错误 401: {\"detail\":{\"code\":40101...}}"
+                            const jsonMatch = response.match(/\{[\s\S]*\}/); // 匹配最外层的大括号内容
+                            if (jsonMatch) {
+                                try {
+                                    const parsed = JSON.parse(jsonMatch[0]);
+                                    const beforeJson = response.substring(0, response.indexOf('{'));
+                                    formattedResponse = beforeJson + (beforeJson ? '\n' : '') + JSON.stringify(parsed, null, 2);
+                                } catch {
+                                    // 如果还是无法解析，尝试转义字符的JSON
+                                    try {
+                                        // 尝试修复转义的JSON字符串
+                                        const unescapedJson = response.replace(/\\"/g, '"')
+                                            .replace(/\\n/g, '\n')
+                                            .replace(/\\r/g, '\r')
+                                            .replace(/\\t/g, '\t');
+                                        const jsonMatch2 = unescapedJson.match(/\{[\s\S]*\}/);
+                                        if (jsonMatch2) {
+                                            const parsed = JSON.parse(jsonMatch2[0]);
+                                            formattedResponse = JSON.stringify(parsed, null, 2);
+                                        } else {
+                                            formattedResponse = response;
+                                        }
+                                    } catch {
+                                        formattedResponse = response;
+                                    }
+                                }
+                            } else {
+                                formattedResponse = response;
+                            }
+                        }
+                    } else {
+                        // 不包含JSON的普通字符串，直接显示
+                        formattedResponse = response;
+                    }
+                } else {
+                    // 对象/数组正常美化
+                    formattedResponse = JSON.stringify(response, null, 2);
+                }
+            } catch (e) {
+                formattedResponse = `Error formatting response:\n${e.message}`;
+            }
+
+            // 用 textContent 防 XSS；字符串中的真实换行由 CSS 处理
+            responseContent.textContent = formattedResponse;
+
+            responseSection.style.display = 'block';
+            responseSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        
+        // 清空响应结果
+        function clearResponse() {
+            document.getElementById('response-section').style.display = 'none';
+        }
+        
+        // 设置默认选项JSON
+        document.getElementById('options-json').value = JSON.stringify({
+            "enable_ocr": true,
+            "force_rerun": false,
+            "timeout": 100,
+            "processing": {
+                "page_limit": 10,
+                "use_force_ocr": false,
+                "use_force_json": false,
+                "use_pdf_raw_text": true,
+                "remove_position_and_company_line": false
+            },
+            "model": {
+                "max_tokens": 4096,
+                "temperature": 0,
+                "top_p": 1.0,
+                "seed": 0,
+                "name": "",
+                "api_url": "",
+                "api_key": ""
+            }
+        }, null, 2);
+    </script>
+</body>
+</html>
